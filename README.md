@@ -1087,6 +1087,65 @@ Documentation for currently supported actions is split up by category and is ref
     ```
     </details>
 
+#### `getDeckDescription`
+
+*   Gets the HTML description of the given deck.
+
+    <details>
+    <summary><i>Sample request:</i></summary>
+
+    ```json
+    {
+        "action": "getDeckDescription",
+        "version": 6,
+        "params": {
+            "deck": "Default"
+        }
+    }
+    ```
+    </details>
+
+    <details>
+    <summary><i>Sample result:</i></summary>
+
+    ```json
+    {
+        "result": "<p>This is the deck description.</p>",
+        "error": null
+    }
+    ```
+    </details>
+
+#### `setDeckDescription`
+
+*   Sets the HTML description of the given deck. Returns `true` on success.
+
+    <details>
+    <summary><i>Sample request:</i></summary>
+
+    ```json
+    {
+        "action": "setDeckDescription",
+        "version": 6,
+        "params": {
+            "deck": "Default",
+            "description": "<p>This is the deck description.</p>"
+        }
+    }
+    ```
+    </details>
+
+    <details>
+    <summary><i>Sample result:</i></summary>
+
+    ```json
+    {
+        "result": true,
+        "error": null
+    }
+    ```
+    </details>
+
 #### `setDeckConfigId`
 
 *   Changes the configuration group for the given decks to the one with the given ID. Returns `true` on success or

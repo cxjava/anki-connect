@@ -634,6 +634,30 @@ class AnkiConnect:
 
 
     @util.api()
+    def getDeckDescription(self, deck):
+        """Get the HTML description of a deck."""
+        deck_obj = self.collection().decks.by_name(deck)
+        if deck_obj is None:
+            raise Exception("deck was not found: {}".format(deck))
+        return str(deck_obj.get("desc", ""))
+
+
+    @util.api()
+    def setDeckDescription(self, deck, description):
+        """Set the HTML description of a deck."""
+        if deck not in self.deckNames():
+            raise Exception("deck was not found: {}".format(deck))
+        if not isinstance(description, str):
+            raise Exception("description must be a string")
+        collection = self.collection()
+        did = str(collection.decks.id(deck))
+        deck_dict = collection.decks.decks[did]
+        deck_dict["desc"] = description
+        collection.decks.save(deck_dict)
+        return True
+
+
+    @util.api()
     def setDeckConfigId(self, decks, configId):
         configId = int(configId)
         for deck in decks:
