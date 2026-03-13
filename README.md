@@ -3227,7 +3227,7 @@ Documentation for currently supported actions is split up by category and is ref
 
 #### `findAndReplaceInModels`
 
-*   Find and replace string in existing model by model name. Customise to replace in front, back or css by setting to true/false.
+*   Find and replace string in existing model by model name. Customise to replace in front, back or css by setting to true/false. If `reg` is true, the replace will be done with regular expression, `findText` will be treated as a regular expression, and `replaceText` supports backreferences like `\1`, `\2` for captured groups. When `modelName` is empty, the replace will be applied to all models.
 
     <details>
     <summary><i>Sample request:</i></summary>
@@ -3237,14 +3237,13 @@ Documentation for currently supported actions is split up by category and is ref
         "action": "findAndReplaceInModels",
         "version": 6,
         "params": {
-            "model": {
-                "modelName": "",
-                "findText": "text_to_replace",
-                "replaceText": "replace_with_text",
-                "front": true,
-                "back": true,
-                "css": true
-            }
+            "modelName": "",
+            "findText": "text_to_replace",
+            "replaceText": "replace_with_text",
+            "front": true,
+            "back": true,
+            "css": true,
+            "reg": false
         }
     }
     ```

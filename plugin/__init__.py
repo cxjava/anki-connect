@@ -1325,7 +1325,7 @@ class AnkiConnect:
 
 
     @util.api()
-    def findAndReplaceInModels(self, modelName, findText, replaceText, front=True, back=True, css=True):
+    def findAndReplaceInModels(self, modelName, findText, replaceText, front=True, back=True, css=True, reg=False):
         if not modelName:
             ankiModel = self.collection().models.allNames()
         else:
@@ -1333,23 +1333,51 @@ class AnkiConnect:
             if model is None:
                 raise Exception('model was not found: {}'.format(modelName))
             ankiModel = [modelName]
+
         updatedModels = 0
         for model in ankiModel:
             model = self.collection().models.by_name(model)
             checkForText = False
-            if css and findText in model['css']:
-                checkForText = True
-                model['css'] = model['css'].replace(findText, replaceText)
+
+            if css:
+                if reg:
+                    pattern = r'{}'.format(findText)
+                    old_css = model['css']
+                    model['css'] = re.sub(pattern, replaceText, model['css'])
+                    if old_css != model['css']:
+                        checkForText = True
+                else:
+                    if findText in model['css']:
+                        checkForText = True
+                        model['css'] = model['css'].replace(findText, replaceText)
+
             for tmpls in model.get('tmpls'):
-                if front and findText in tmpls['qfmt']:
-                    checkForText = True
-                    tmpls['qfmt'] = tmpls['qfmt'].replace(findText, replaceText)
-                if back and findText in tmpls['afmt']:
-                    checkForText = True
-                    tmpls['afmt'] = tmpls['afmt'].replace(findText, replaceText)
+                if reg:
+                    # Regular expression mode - replace directly, check if anything changed
+                    pattern = r'{}'.format(findText)
+                    if front:
+                        old_qfmt = tmpls['qfmt']
+                        tmpls['qfmt'] = re.sub(pattern, replaceText, tmpls['qfmt'])
+                        if old_qfmt != tmpls['qfmt']:
+                            checkForText = True
+                    if back:
+                        old_afmt = tmpls['afmt']
+                        tmpls['afmt'] = re.sub(pattern, replaceText, tmpls['afmt'])
+                        if old_afmt != tmpls['afmt']:
+                            checkForText = True
+                else:
+                    # Normal string replacement - check whether findText exists first
+                    if front and findText in tmpls['qfmt']:
+                        checkForText = True
+                        tmpls['qfmt'] = tmpls['qfmt'].replace(findText, replaceText)
+                    if back and findText in tmpls['afmt']:
+                        checkForText = True
+                        tmpls['afmt'] = tmpls['afmt'].replace(findText, replaceText)
+
             self.save_model(self.collection().models, model)
             if checkForText:
                 updatedModels += 1
+
         return updatedModels
 
 
