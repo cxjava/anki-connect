@@ -15,7 +15,7 @@
 
 import aqt
 
-required_anki_version = (23, 10, 0)
+required_anki_version = (23, 12, 0)
 VERSION_SUFFIXES = ["b", "rc"]
 
 version_string = aqt.appVersion
@@ -42,12 +42,15 @@ import time
 import unicodedata
 
 import anki
-import anki.exporting
 import anki.storage
 from anki.cards import Card
+from anki.collection import (
+    DeckIdLimit,
+    ExportAnkiPackageOptions,
+    ImportAnkiPackageOptions,
+    ImportAnkiPackageRequest,
+)
 from anki.consts import MODEL_CLOZE
-from anki.exporting import AnkiPackageExporter
-from anki.importing import AnkiPackageImporter
 from anki.notes import Note
 from anki.errors import NotFoundError
 from anki.scheduler.base import ScheduleCardsAsNew
@@ -2225,10 +2228,16 @@ class AnkiConnect:
         if collection is not None:
             deck = collection.decks.by_name(deck)
             if deck is not None:
-                exporter = AnkiPackageExporter(collection)
-                exporter.did = deck['id']
-                exporter.includeSched = includeSched
-                exporter.exportInto(path)
+                collection.export_anki_package(
+                    out_path=path,
+                    options=ExportAnkiPackageOptions(
+                        with_scheduling=includeSched,
+                        with_deck_configs=includeSched,
+                        with_media=True,
+                        legacy=True,
+                    ),
+                    limit=DeckIdLimit(deck_id=deck['id']),
+                )
                 return True
 
         return False
@@ -2240,8 +2249,16 @@ class AnkiConnect:
         if collection is not None:
             try:
                 self.startEditing()
-                importer = AnkiPackageImporter(collection, path)
-                importer.run()
+                collection.import_anki_package(
+                    ImportAnkiPackageRequest(
+                        package_path=path,
+                        options=ImportAnkiPackageOptions(
+                            merge_notetypes=True,
+                            with_scheduling=True,
+                            with_deck_configs=True,
+                        ),
+                    )
+                )
             except:
                 raise
             else:
