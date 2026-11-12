@@ -2234,7 +2234,7 @@ class AnkiConnect:
                         with_scheduling=includeSched,
                         with_deck_configs=includeSched,
                         with_media=True,
-                        legacy=True,
+                        legacy=False,
                     ),
                     limit=DeckIdLimit(deck_id=deck['id']),
                 )
