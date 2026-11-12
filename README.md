@@ -51,7 +51,7 @@ Python and JavaScript clients and request examples for all 94 methods. Entity ID
 are strings. Long-running methods return operation handles; poll `operations.get`
 for the final result. `api.describe` reports the available methods and limits.
 
-The [legacy guide](API_LEGACY.md) covers all 122 actions, their existing numeric
+The [legacy guide](API_LEGACY.md) covers all 124 actions, their existing numeric
 IDs and response formats, and corresponding v1 methods. Both endpoints operate on
 the same active collection.
 
@@ -67,6 +67,67 @@ curl --request POST http://127.0.0.1:8765/ \
 ```json
 {"result":["Default"],"error":null}
 ```
+
+## Fork additions
+
+This fork adds the following legacy actions and parameters on top of upstream. They use the
+legacy request format (`version` 6) at `http://127.0.0.1:8765/`.
+
+### Deck descriptions: `getDeckDescription` / `setDeckDescription`
+
+Read and write the HTML description shown for a deck. The v1 `decks.get` record does not
+include the description, so use these actions instead.
+
+- `getDeckDescription(deck)` returns the description as a string (empty string if none).
+- `setDeckDescription(deck, description)` replaces the description and returns `true`.
+  `description` must be a string; a missing deck returns a `notFound` error.
+
+```bash
+# Read
+curl --request POST http://127.0.0.1:8765/ \
+  --header 'Content-Type: application/json' \
+  --data '{"action":"getDeckDescription","version":6,"params":{"deck":"Japanese::Tokyo"}}'
+
+# Write
+curl --request POST http://127.0.0.1:8765/ \
+  --header 'Content-Type: application/json' \
+  --data '{"action":"setDeckDescription","version":6,"params":{"deck":"Japanese::Tokyo","description":"<p>Vocabulary for the Tokyo trip</p>"}}'
+```
+
+```json
+{"result":"","error":null}
+```
+
+```json
+{"result":true,"error":null}
+```
+
+### Regex find and replace: `findAndReplaceInModels` with `reg`
+
+`findAndReplaceInModels` replaces text in note type (model) CSS and card templates. Set
+`reg: true` to treat `findText` as a Python regular expression and `replaceText` as a
+replacement pattern.
+
+- `modelName`: a note type name, or an empty string to apply to all note types.
+- `front`, `back`, `css`: choose which parts to change (`front` = question template,
+  `back` = answer template). All default to `true`.
+- `reg`: default `false`, which keeps the plain substring replacement.
+- Returns the number of note types that changed.
+
+In regex mode, use Python `re` syntax and group references such as `\1` or `\g<1>`
+(not `$1`). In JSON, write each backslash twice (`\\d` for the regex `\d`).
+
+```bash
+curl --request POST http://127.0.0.1:8765/ \
+  --header 'Content-Type: application/json' \
+  --data '{"action":"findAndReplaceInModels","version":6,"params":{"modelName":"","findText":"font-size:\\s*(\\d+)px","replaceText":"font-size: \\g<1>px !important","front":true,"back":true,"css":true,"reg":true}}'
+```
+
+```json
+{"result":3,"error":null}
+```
+
+Without `reg`, the same call is a literal replacement and `findText` is not interpreted as a pattern.
 
 ## Configuration
 
