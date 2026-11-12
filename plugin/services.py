@@ -1071,7 +1071,7 @@ class Services:
     def packages_export(self, deck, path, includeScheduling=False):
         from anki.collection import ExportAnkiPackageOptions, DeckIdLimit
         self.col.export_anki_package(out_path=path, options=ExportAnkiPackageOptions(
-            with_scheduling=includeScheduling, with_deck_configs=includeScheduling, with_media=True, legacy=False),
+            with_scheduling=includeScheduling, with_media=True, legacy=True),
             limit=DeckIdLimit(deck_id=self.resolve(deck, 'deck')['id']))
         return {'path': os.path.abspath(path)}
 
